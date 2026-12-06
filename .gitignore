@@ -1,0 +1,181 @@
+# ============================================================
+# Python
+# ============================================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+
+# Python tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.hypothesis/
+.tox/
+.nox/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+
+# ============================================================
+# Node.js / React / TypeScript
+# ============================================================
+
+node_modules/
+
+# Build output
+dist/
+build/
+out/
+
+# TypeScript incremental compilation
+*.tsbuildinfo
+
+# Test output
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Package manager logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Runtime logs
+logs/
+*.log
+
+
+# ============================================================
+# Environment configuration and secrets
+# ============================================================
+
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local secret/configuration directories
+.secrets/
+.certs/
+
+
+# ============================================================
+# Databases and persistent application data
+# ============================================================
+
+# Local SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+
+# SQLite journals and temporary files
+*.db-journal
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Local application data (establish this directory for development)
+.local-data/
+
+# Generated documents and artifacts
+/generated/
+/artifacts/
+
+
+# ============================================================
+# LuaLaTeX / TeX
+# ============================================================
+
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+
+# LaTeX temporary output
+*.xdv
+
+
+# ============================================================
+# Docker / local deployment
+# ============================================================
+
+# Local Compose overrides
+compose.override.yaml
+docker-compose.override.yml
+
+# Docker build output
+.docker/
+
+
+# ============================================================
+# Editors and IDEs
+# ============================================================
+
+.vscode/
+.idea/
+*.sublime-workspace
+*.suo
+*.user
+
+# Vim / temporary editor files
+*.swp
+*.swo
+*~
+
+# ============================================================
+# Operating systems
+# ============================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.nfs*
