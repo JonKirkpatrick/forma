@@ -35,7 +35,7 @@ The platform should give each user a dependable place to maintain distinct bodie
 
 A user may have several professional or personal contexts that should remain separate. For example, a person pursuing software engineering work and freelance graphic-design work should be able to maintain separate workspaces for those activities. Their respective content libraries should not bleed into one another during document creation.
 
-A workspace is therefore the primary organizational boundary for a particular purpose. It owns or contains a content library and can be associated with one or more profiles and generated documents.
+A workspace is therefore the primary organizational boundary for a particular purpose. It owns or contains a content library and generated documents. Profiles are owned by users and can be explicitly associated with multiple workspaces owned by the same user.
 
 The platform should make it straightforward to:
 
@@ -44,9 +44,19 @@ The platform should make it straightforward to:
 - Maintain profiles containing identity and presentation information.
 - Select and organize content for a particular document.
 - Generate and retrieve finished documents.
-- Import and export portable representations of content and profiles.
+- Import and export portable representations of workspace content. Workspace exports do not include profiles or profile-workspace associations; users associate profiles with workspaces separately.
 
 The experience should be useful without requiring an AI service. Matching, filtering, selection, validation, and document generation should have deterministic application-level behaviour. AI-assisted workflows may be integrated as optional clients or capabilities, but should not become a prerequisite for the core product.
+
+### Initial user and stakeholder boundary
+
+The primary product user is a **content owner/user** who maintains source information and creates documents from it. The first release must support multiple authenticated accounts on one self-hosted instance, with each user's data isolated from other users.
+
+The **instance administrator/operator** is responsible for operating the application and its environment, including deployment, account administration, configuration, and data recovery. These are distinct responsibilities, but may belong to the same person; the initial product does not require separate administrator and operator personas or complex organizational roles.
+
+People who read generated documents are not application users. Their needs may inform output requirements such as readability, layout, and supported formats, but they do not need accounts or direct interaction with the product.
+
+AI agents and other future automated clients are not initial user types or requirements. The documented REST API should remain a client-independent boundary for application capabilities so that other authorized clients can be added later without bypassing backend validation or authorization.
 
 ## 3. Product principles
 
@@ -55,7 +65,8 @@ The experience should be useful without requiring an AI service. Matching, filte
 Content, identity, document structure, and visual presentation are related but distinct concerns.
 
 - A **content library** stores reusable information.
-- A **profile** stores identity and presentation details.
+- A **profile** stores user-owned identity and presentation details and may be associated with multiple workspaces owned by that user.
+- A **document template** defines a document's layout and visual presentation independently of its source content. Templates are a distinct design concern, without requiring user-authored templates or a plugin system in the initial release.
 - A **document-generation request** specifies which content and profile to use, along with relevant output settings.
 - A **renderer** turns validated input into a finished artifact.
 
@@ -71,7 +82,7 @@ The application must enforce ownership and access rules in the backend. A user i
 
 The platform should preserve the distinction between source information and generated output. In the initial resume use case, the content library is curated by the user. Automated matching or selection may recommend existing content, but must not silently invent qualifications, experience, or other factual claims.
 
-Generated documents should be traceable to the content and configuration from which they were produced.
+The rendered document is the durable product; the process that produced it is ephemeral. The initial release retains the output and only the metadata needed to own, secure, retrieve, and manage the artifact. It does not retain source snapshots, selection manifests, or a replayable generation recipe, and it does not promise exact regeneration after the source content or presentation changes.
 
 ### 3.4 Portability
 
@@ -95,6 +106,8 @@ A purpose-specific container owned by a user. A workspace provides the boundary 
 
 A user may own multiple workspaces. Examples might include software engineering, graphic design, consulting, or another document-oriented use case.
 
+A workspace may be associated with multiple profiles owned by the same user. A profile may be associated with multiple workspaces owned by that user; association makes it available for document generation without copying or transferring the profile.
+
 ### Content library
 
 A structured collection of reusable information belonging to a workspace. In the initial resume-oriented use case, this may include summaries, sections, entries, bullets, tags, and related metadata.
@@ -103,15 +116,13 @@ The content model should avoid unnecessary assumptions that all future content w
 
 ### Profile
 
-A set of identity and presentation details used when generating a document. Profiles are distinct from content libraries: a profile may provide contact information, a name or wordmark, links, typography preferences, and other presentation configuration, while the workspace library supplies the substantive content.
+A set of identity and presentation details owned by a user and used when generating a document. Profiles are distinct from content libraries: a profile may provide contact information, a name or wordmark, links, typography preferences, and other presentation configuration, while the workspace library supplies the substantive content.
 
-A workspace may have multiple profiles where different outputs require different identity or presentation configurations.
+A user may associate a profile with one or more of their workspaces. The association makes the profile available for that workspace's document generation; it does not copy or transfer the profile. Changes to a profile are shared by its associated workspaces for future document generation.
 
 ### Document
 
-A generated output, together with appropriate metadata about its origin and lifecycle. A document should be associated with the user, workspace, profile, and generation inputs needed to establish where it came from.
-
-The design should consider whether generated documents retain a snapshot of the exact content and settings used at generation time. This is important because the source library may change after a document has been produced.
+A generated output artifact, together with the minimum metadata needed to establish ownership, enforce access, retrieve it, and manage its lifecycle. The initial release does not retain a source snapshot, selection manifest, or replayable generation recipe. The artifact remains the historical output even if its source content, profile, or template later changes.
 
 ## 5. High-level system architecture
 
@@ -203,7 +214,7 @@ The CI workflow will validate changes before they are merged. Release workflows 
 
 ## 7. API direction
 
-The backend API will expose resources and operations through versionable, documented HTTP endpoints.
+The backend API is a client-independent boundary for application capabilities. The browser frontend will use it, and future authorized clients may use it without connecting directly to the database or bypassing backend validation and authorization. The API will expose resources and operations through versionable, documented HTTP endpoints.
 
 Likely resource families include:
 
@@ -247,7 +258,7 @@ Testing should be layered so that important rules are verified at the level wher
 
 - Unit tests for domain and application logic.
 - API tests for request validation, response behaviour, and error handling.
-- Authorization tests proving that one user cannot access another user's resources.
+- Authorization tests proving that one user cannot access another user's workspaces, profiles, content, documents, or generated files.
 - Persistence tests for relationships, constraints, and transactional behaviour.
 - Document-generation tests covering successful output and renderer failures.
 
@@ -286,8 +297,8 @@ The initial release should demonstrate a complete and useful workflow without at
 
 ### Included
 
-- Multiple authenticated users.
-- User-owned, isolated workspaces.
+- Multiple authenticated accounts on one self-hosted instance, with user-owned data isolated between accounts.
+- User-owned workspaces, profiles, content, and generated documents.
 - Multiple workspaces per user.
 - Workspace content-library CRUD operations.
 - Multiple profiles and profile-management operations.
@@ -296,7 +307,7 @@ The initial release should demonstrate a complete and useful workflow without at
 - PostgreSQL persistence and managed schema migrations.
 - Server-side PDF generation using LuaLaTeX.
 - Document metadata and generated-file retrieval.
-- YAML import/export for supported content and profile data.
+- YAML import/export for supported workspace content. Workspace exports do not include profile data or profile-workspace associations; users associate profiles separately after an import.
 - Docker Compose deployment.
 - Automated backend and frontend tests.
 - GitHub Actions validation and container-image release packaging.
@@ -317,12 +328,12 @@ These items may become useful later, but they are not necessary to validate the 
 
 The following questions should be addressed in focused engineering documents or implementation decisions:
 
-1. **Workspace and profile relationships:** Can a profile be shared between workspaces, or should profiles belong to exactly one workspace? The initial preference is workspace-scoped profiles to preserve clear isolation.
-2. **Document reproducibility:** What exact content and rendering configuration must be snapshotted so a generated document can be explained or reproduced after its source data changes?
+1. **Profile lifecycle and associations:** Profiles are user-owned and can be associated with multiple workspaces owned by that user. The create, edit, delete, associate, and disassociate workflows—and their effects on generated documents—need to be specified.
+2. **Artifact lifecycle:** What metadata is needed to retrieve and manage generated artifacts, and should an unapproved rendered preview be retained or discarded? The initial release does not retain a generation recipe or promise exact reproduction.
 3. **Content extensibility:** How generic should the initial content model be, and where should document-type-specific structure begin?
 4. **Authentication strategy:** Which session or token model best fits a browser-based application hosted on a private network?
 5. **Artifact lifecycle:** How long should generated files be retained, and how should users delete or regenerate them?
-6. **Import/export validation:** How should schema versions, invalid references, duplicate identifiers, and partial imports be handled?
+6. **Import/export validation:** Workspace exports exclude profiles and profile-workspace associations. How should schema versions, invalid references, duplicate identifiers, and partial imports be handled?
 7. **Backup and recovery:** What are the backup frequency, retention, and restoration requirements for the database and generated artifacts?
 
 These decisions should be made explicitly rather than allowed to emerge accidentally from early implementation shortcuts.
