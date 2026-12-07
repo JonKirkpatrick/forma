@@ -118,7 +118,7 @@ The content model should avoid unnecessary assumptions that all future content w
 
 A set of identity and presentation details owned by a user and used when generating a document. Profiles are distinct from content libraries: a profile may provide contact information, a name or wordmark, links, typography preferences, and other presentation configuration, while the workspace library supplies the substantive content.
 
-A user may associate a profile with one or more of their workspaces. The association makes the profile available for that workspace's document generation; it does not copy or transfer the profile. Changes to a profile are shared by its associated workspaces for future document generation.
+A user may associate a profile with one or more of their workspaces. The association makes the profile available for that workspace's document generation; it does not copy or transfer the profile. Changes to a profile are shared by its associated workspaces for future document generation. Unassociating a profile removes only that workspace's association. Deleting a profile warns the user and lists its associated workspaces; upon confirmation, the profile and all its workspace associations are removed. Existing generated artifacts remain unchanged.
 
 ### Document
 
@@ -328,13 +328,13 @@ These items may become useful later, but they are not necessary to validate the 
 
 The following questions should be addressed in focused engineering documents or implementation decisions:
 
-1. **Profile lifecycle and associations:** Profiles are user-owned and can be associated with multiple workspaces owned by that user. The create, edit, delete, associate, and disassociate workflows—and their effects on generated documents—need to be specified.
+1. **Profile fields and interactions:** Profile ownership, workspace association, deletion warnings, and the effects on existing generated artifacts are defined in the product requirements. Exact profile fields, validation, and detailed create/edit interactions remain to be specified.
 2. **Artifact lifecycle:** What metadata is needed to retrieve and manage generated artifacts, and should an unapproved rendered preview be retained or discarded? The initial release does not retain a generation recipe or promise exact reproduction.
 3. **Content extensibility:** How generic should the initial content model be, and where should document-type-specific structure begin?
 4. **Authentication strategy:** Which session or token model best fits a browser-based application hosted on a private network?
 5. **Artifact lifecycle:** How long should generated files be retained, and how should users delete or regenerate them?
 6. **Import/export validation:** Workspace exports exclude profiles and profile-workspace associations. How should schema versions, invalid references, duplicate identifiers, and partial imports be handled?
-7. **Backup and recovery:** What are the backup frequency, retention, and restoration requirements for the database and generated artifacts?
+7. **Backup and recovery:** How are the database snapshot and generated-artifact archive kept consistent, what compatibility metadata and migration paths are needed for restore, and how are staged restore, validation, and rollback handled? Backup storage, protection, and scheduling are the operator's responsibility.
 
 These decisions should be made explicitly rather than allowed to emerge accidentally from early implementation shortcuts.
 
